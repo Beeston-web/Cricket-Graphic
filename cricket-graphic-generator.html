@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cricket Match Graphic Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --royal-blue: #002B7F;
+    --mid-blue: #003DA5;
+    --light-blue: #0055CC;
+    --gold: #FFD700;
+    --gold-dark: #E6B800;
+    --white: #FFFFFF;
+    --off-white: #F0F4FF;
+    --dark: #001240;
+    --glass: rgba(255,255,255,0.07);
+    --glass-border: rgba(255,215,0,0.2);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: #000d2e;
+    color: var(--white);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 20px;
+  }
+
+  h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .subtitle { color: rgba(255,255,255,0.5); font-size: 0.85rem; margin-bottom: 28px; letter-spacing: 1px; }
+
+  /* ---- CONTROL PANEL ---- */
+  .panel {
+    background: rgba(0,43,127,0.4);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 28px;
+    width: 100%;
+    max-width: 820px;
+    margin-bottom: 30px;
+    backdrop-filter: blur(10px);
+  }
+  .panel h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .url-row { display: flex; gap: 10px; margin-bottom: 14px; }
+  .url-input {
+    flex: 1;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,215,0,0.3);
+    border-radius: 8px;
+    color: white;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    font-family: 'Barlow', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .url-input:focus { border-color: var(--gold); }
+  .url-input::placeholder { color: rgba(255,255,255,0.3); }
+
+  .btn {
+    background: var(--gold);
+    color: var(--royal-blue);
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #ffe040; }
+  .btn:active { transform: scale(0.97); }
+  .btn.secondary {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+  }
+  .btn.secondary:hover { background: rgba(255,215,0,0.1); }
+  .btn.blue {
+    background: var(--mid-blue);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .btn.blue:hover { background: var(--light-blue); }
+
+  .divider { 
+    text-align: center; color: rgba(255,255,255,0.3); 
+    font-size: 0.75rem; letter-spacing: 2px; 
+    margin: 14px 0; text-transform: uppercase;
+  }
+
+  .note {
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.4);
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+  .note a { color: var(--gold); }
+
+  /* ---- MANUAL FORM ---- */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1/-1; }
+  label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.5); }
+  input[type=text], input[type=number], select, textarea {
+    background: rgba(0,0,0,0.35);
+    border: 1px solid rgba(255,215,0,0.25);
+    border-radius: 7px;
+    color: white;
+    padding: 8px 12px;
+    font-size: 0.88rem;
+    font-family: 'Barlow', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+  textarea { resize: vertical; min-height: 80px; }
+  select option { background: #001a5c; }
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold);
+    border-bottom: 1px solid rgba(255,215,0,0.2);
+    padding-bottom: 6px;
+    margin: 18px 0 12px;
+    grid-column: 1/-1;
+  }
+
+  .tab-row { display: flex; gap: 8px; margin-bottom: 18px; }
+  .tab {
+    padding: 7px 16px;
+    border-radius: 6px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border: 1px solid rgba(255,215,0,0.25);
+    color: rgba(255,255,255,0.5);
+    background: transparent;
+    transition: all 0.2s;
+  }
+  .tab.active { background: var(--gold); color: var(--royal-blue); border-color: var(--gold); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .action-row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+  /* ---- GRAPHIC WRAPPER ---- */
+  #graphic-section { width: 100%; max-width: 820px; }
+  #graphic-section h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+  .graphic-controls { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+
+  /* ---- THE GRAPHIC ---- */
+  #graphic-frame {
+    width: 1080px;
+    height: 1080px;
+    transform-origin: top left;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+  .graphic-scaler {
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* SKY SPORTS GRAPHIC STYLES */
+  .g-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(160deg, #001a5c 0%, #002b7f 40%, #001040 100%);
+  }
+  .g-bg-pattern {
+    position: absolute; inset: 0;
+    background-image: 
+      repeating-linear-gradient(90deg, rgba(255,215,0,0.03) 0px, transparent 1px, transparent 60px),
+      repeating-linear-gradient(0deg, rgba(255,215,0,0.03) 0px, transparent 1px, transparent 60px);
+  }
+  .g-accent-bar {
+    position: absolute;
+    left: 0; top: 0; right: 0;
+    height: 8px;
+    background: linear-gradient(90deg, var(--gold) 0%, #fff7a0 50%, var(--gold) 100%);
+  }
+  .g-accent-bottom {
+    position: absolute;
+    left: 0; bottom: 0; right: 0;
+    height: 8px;
+    background: linear-gradient(90deg, var(--gold) 0%, #fff7a0 50%, var(--gold) 100%);
+  }
+  .g-side-accent {
+    position: absolute;
+    left: 0; top: 8px; bottom: 8px;
+    width: 5px;
+    background: var(--gold);
+    opacity: 0.6;
+  }
+  .g-diagonal {
+    position: absolute;
+    top: -200px; right: -100px;
+    width: 500px; height: 800px;
+    background: linear-gradient(135deg, rgba(255,215,0,0.05) 0%, transparent 60%);
+    transform: rotate(-15deg);
+    pointer-events: none;
+  }
+
+  .g-header {
+    position: absolute;
+    top: 28px; left: 50px; right: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .g-competition {
+    font-size: 22px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--gold);
+    opacity: 0.9;
+  }
+  .g-date {
+    font-size: 20px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .g-logo-mark {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: 2px solid var(--gold);
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  /* MATCH RESULT HERO */
+  .g-result-band {
+    position: absolute;
+    top: 85px; left: 0; right: 0;
+    padding: 0 50px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .g-team-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+  .g-team-block.right { align-items: flex-end; text-align: right; }
+  .g-team-name {
+    font-size: 46px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    line-height: 1;
+    color: white;
+  }
+  .g-team-score {
+    font-size: 72px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(255,215,0,0.3);
+  }
+  .g-team-overs {
+    font-size: 20px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 1px;
+  }
+
+  .g-vs-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .g-vs { font-size: 24px; font-weight: 700; color: rgba(255,255,255,0.3); letter-spacing: 2px; }
+  .g-result-pill {
+    background: var(--gold);
+    color: var(--royal-blue);
+    font-size: 18px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 8px 18px;
+    border-radius: 50px;
+    text-align: center;
+    line-height: 1.2;
+    max-width: 220px;
+  }
+
+  /* INNINGS DIVIDER */
+  .g-innings-divider {
+    position: absolute;
+    top: 300px; left: 50px; right: 50px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), var(--gold), transparent);
+    opacity: 0.4;
+  }
+  .g-innings-label {
+    position: absolute;
+    top: 310px;
+    font-size: 18px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: rgba(255,215,0,0.6);
+  }
+  .g-innings-label.left { left: 50px; }
+  .g-innings-label.right { right: 50px; text-align: right; }
+
+  /* PERF COLUMNS */
+  .g-perfs {
+    position: absolute;
+    top: 335px; left: 0; right: 0;
+    padding: 0 30px;
+    display: flex;
+    gap: 16px;
+  }
+  .g-inns-col {
+    flex: 1;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(255,215,0,0.12);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .g-inns-header {
+    font-size: 17px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold);
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255,215,0,0.2);
+    padding-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .g-inns-score { font-size: 26px; font-weight: 900; color: white; }
+
+  .g-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: rgba(255,215,0,0.5);
+    margin: 10px 0 6px;
+  }
+
+  .g-perf-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .g-perf-row:last-child { border-bottom: none; }
+  .g-perf-name {
+    font-size: 19px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: 0.5px;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .g-perf-stat {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--gold);
+    white-space: nowrap;
+    margin-left: 10px;
+  }
+  .g-perf-detail {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.4);
+    margin-left: 6px;
+    white-space: nowrap;
+  }
+
+  /* FOOTER */
+  .g-footer {
+    position: absolute;
+    bottom: 22px; left: 50px; right: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .g-venue {
+    font-size: 17px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+  .g-match-type {
+    font-size: 17px;
+    font-weight: 700;
+    color: rgba(255,215,0,0.5);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  /* ---- STATUS BAR ---- */
+  #status {
+    width: 100%;
+    max-width: 820px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    margin-bottom: 16px;
+    display: none;
+  }
+  #status.error { background: rgba(200,0,0,0.2); border: 1px solid rgba(200,0,0,0.4); color: #ff8080; display: block; }
+  #status.success { background: rgba(0,150,80,0.2); border: 1px solid rgba(0,200,80,0.3); color: #80ffb0; display: block; }
+  #status.info { background: rgba(0,80,200,0.2); border: 1px solid rgba(0,120,255,0.3); color: #80c8ff; display: block; }
+</style>
+</head>
+<body>
+
+<h1>⚡ Cricket Graphic Generator</h1>
+<p class="subtitle">Sky Sports Style · Royal Blue & Gold · Instagram Ready</p>
+
+<div id="status"></div>
+
+<!-- CONTROL PANEL -->
+<div class="panel">
+  <h2>Match Data</h2>
+
+  <div class="tab-row">
+    <button class="tab active" onclick="switchTab('manual')">✏️ Manual Entry</button>
+    <button class="tab" onclick="switchTab('url')">🔗 Play Cricket URL</button>
+  </div>
+
+  <!-- URL TAB -->
+  <div id="tab-url" class="tab-content">
+    <div class="url-row">
+      <input class="url-input" id="pc-url" type="text" placeholder="Paste Play Cricket match URL e.g. https://play-cricket.com/website/results/...">
+      <button class="btn" onclick="fetchFromURL()">Fetch</button>
+    </div>
+    <p class="note">
+      ⚠️ <strong>CORS Note:</strong> Play Cricket doesn't allow direct browser fetching. 
+      Paste the URL above and click <strong>Fetch</strong> — if it fails due to CORS, 
+      copy the match scorecard data manually from the page and paste it into the 
+      <a href="#" onclick="switchTab('manual'); return false;">Manual Entry</a> tab instead.
+      For automated fetching, run this via a small server proxy (see README on GitHub).
+    </p>
+  </div>
+
+  <!-- MANUAL TAB -->
+  <div id="tab-manual" class="tab-content active">
+    <div class="form-grid">
+
+      <div class="section-label">Match Info</div>
+
+      <div class="form-group">
+        <label>Competition / League</label>
+        <input type="text" id="competition" placeholder="e.g. Premier Division" value="Premier Division">
+      </div>
+      <div class="form-group">
+        <label>Match Date</label>
+        <input type="text" id="match-date" placeholder="e.g. Sat 5 July 2025" value="">
+      </div>
+      <div class="form-group">
+        <label>Venue</label>
+        <input type="text" id="venue" placeholder="e.g. The Oval" value="">
+      </div>
+      <div class="form-group">
+        <label>Match Type</label>
+        <select id="match-type">
+          <option>40 Overs</option>
+          <option>T20</option>
+          <option>50 Overs</option>
+          <option>20 Overs</option>
+          <option>Limited Overs</option>
+          <option>T30</option>
+          <option>Sunday Friendly</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Result Summary</label>
+        <input type="text" id="result" placeholder="e.g. Riverside CC won by 34 runs" value="">
+      </div>
+
+      <div class="section-label">1st Innings — Batting Team</div>
+
+      <div class="form-group">
+        <label>Team Name</label>
+        <input type="text" id="team1-name" placeholder="Team A" value="">
+      </div>
+      <div class="form-group">
+        <label>Score (e.g. 187/6)</label>
+        <input type="text" id="team1-score" placeholder="187/6" value="">
+      </div>
+      <div class="form-group">
+        <label>Overs</label>
+        <input type="text" id="team1-overs" placeholder="e.g. (40)" value="">
+      </div>
+      <div class="form-group"></div>
+
+      <div class="form-group full">
+        <label>Top Batters (one per line: Name Runs Balls e.g. "J Smith 67 54")</label>
+        <textarea id="team1-batting" placeholder="J Smith 67 54&#10;A Jones 45 38&#10;M Taylor 32 28"></textarea>
+      </div>
+      <div class="form-group full">
+        <label>Top Bowlers for THIS innings (opponent's bowling — one per line: Name Wkts-Runs Overs e.g. "D Brown 3-24 8")</label>
+        <textarea id="team1-bowling" placeholder="D Brown 3-24 8&#10;P Wilson 2-31 8&#10;K Ahmed 1-22 6"></textarea>
+      </div>
+
+      <div class="section-label">2nd Innings — Batting Team</div>
+
+      <div class="form-group">
+        <label>Team Name</label>
+        <input type="text" id="team2-name" placeholder="Team B" value="">
+      </div>
+      <div class="form-group">
+        <label>Score (e.g. 153/8)</label>
+        <input type="text" id="team2-score" placeholder="153/8" value="">
+      </div>
+      <div class="form-group">
+        <label>Overs</label>
+        <input type="text" id="team2-overs" placeholder="e.g. (40)" value="">
+      </div>
+      <div class="form-group"></div>
+
+      <div class="form-group full">
+        <label>Top Batters (one per line: Name Runs Balls)</label>
+        <textarea id="team2-batting" placeholder="R Patel 55 62&#10;C Morris 38 41&#10;T Evans 28 33"></textarea>
+      </div>
+      <div class="form-group full">
+        <label>Top Bowlers for THIS innings (one per line: Name Wkts-Runs Overs)</label>
+        <textarea id="team2-bowling" placeholder="S Khan 4-32 8&#10;L White 2-28 8&#10;N Clark 1-19 6"></textarea>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn" onclick="generateGraphic()">⚡ Generate Graphic</button>
+      <button class="btn secondary" onclick="loadExample()">Load Example Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- GRAPHIC OUTPUT -->
+<div id="graphic-section" style="display:none;">
+  <h2>Your Instagram Graphic</h2>
+  <div class="graphic-controls">
+    <button class="btn" onclick="downloadGraphic()">⬇️ Download PNG</button>
+    <button class="btn secondary" onclick="copyGraphic()">📋 Copy Image</button>
+    <button class="btn blue" onclick="document.getElementById('graphic-section').style.display='none'">✕ Close</button>
+  </div>
+  <div class="graphic-scaler" id="graphic-scaler">
+    <div id="graphic-frame">
+      <!-- populated by JS -->
+    </div>
+  </div>
+  <p class="note" style="margin-top:12px;">
+    💡 Graphic is 1080×1080px (Instagram square format). Click Download PNG for best quality.
+    Requires <a href="https://html2canvas.hertzen.com/" target="_blank">html2canvas</a> — loaded automatically.
+  </p>
+</div>
+
+<script>
+// ---- TAB LOGIC ----
+function switchTab(id) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  document.querySelectorAll('.tab')[id === 'manual' ? 0 : 1].classList.add('active');
+}
+
+// ---- STATUS ----
+function showStatus(msg, type='info') {
+  const s = document.getElementById('status');
+  s.className = type;
+  s.textContent = msg;
+}
+
+// ---- EXAMPLE DATA ----
+function loadExample() {
+  document.getElementById('competition').value = 'Premier Division';
+  document.getElementById('match-date').value = 'Sat 12 Jul 2025';
+  document.getElementById('venue').value = 'The Pavilion Ground';
+  document.getElementById('match-type').value = '40 Overs';
+  document.getElementById('result').value = 'Riverside CC won by 34 runs';
+  document.getElementById('team1-name').value = 'Riverside CC';
+  document.getElementById('team1-score').value = '187/6';
+  document.getElementById('team1-overs').value = '(40)';
+  document.getElementById('team1-batting').value = 'J Smithson 67 54\nA Jones 45 38\nM Taylor 32 28\nD Harris 22 19';
+  document.getElementById('team1-bowling').value = 'P Wilson 3-24 8\nD Brown 2-38 8\nK Ahmed 1-22 6';
+  document.getElementById('team2-name').value = 'Hillside CC';
+  document.getElementById('team2-score').value = '153/8';
+  document.getElementById('team2-overs').value = '(40)';
+  document.getElementById('team2-batting').value = 'R Patel 55 62\nC Morris 38 41\nT Evans 22 33';
+  document.getElementById('team2-bowling').value = 'S Khan 4-32 8\nL White 2-28 8\nN Clark 1-19 6';
+  showStatus('Example data loaded — click Generate Graphic!', 'success');
+}
+
+// ---- PLAY CRICKET URL FETCH ----
+async function fetchFromURL() {
+  const url = document.getElementById('pc-url').value.trim();
+  if (!url) { showStatus('Please paste a Play Cricket URL first.', 'error'); return; }
+
+  showStatus('Attempting to fetch match data... (may fail due to CORS)', 'info');
+  try {
+    const resp = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`);
+    const data = await resp.json();
+    if (!data.contents) throw new Error('No content returned');
+    const parsed = parsePlayCricketHTML(data.contents);
+    if (parsed) {
+      applyParsedData(parsed);
+      showStatus('Match data loaded! Review the form and click Generate Graphic.', 'success');
+      switchTab('manual');
+    } else {
+      showStatus('Could not auto-parse the page. Please enter data manually in the form.', 'error');
+    }
+  } catch(e) {
+    showStatus('Fetch failed (CORS or network issue). Please enter data manually. Error: ' + e.message, 'error');
+  }
+}
+
+function parsePlayCricketHTML(html) {
+  try {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const result = {};
+
+    // Competition
+    const compEl = doc.querySelector('.match-header-competition, .competition-name, h2.competition');
+    result.competition = compEl ? compEl.textContent.trim() : '';
+
+    // Date/venue
+    const dateEl = doc.querySelector('.match-header-date, .fixture-date');
+    result.date = dateEl ? dateEl.textContent.trim() : '';
+    const venueEl = doc.querySelector('.ground-name, .venue');
+    result.venue = venueEl ? venueEl.textContent.trim() : '';
+
+    // Result
+    const resultEl = doc.querySelector('.result-string, .match-result, .result');
+    result.result = resultEl ? resultEl.textContent.trim() : '';
+
+    // Teams & scores — Play Cricket has varied HTML, try common selectors
+    const innings = doc.querySelectorAll('.scorecard-inning, .innings-block, .inning');
+    if (innings.length >= 2) {
+      result.inns1 = parseInnings(innings[0]);
+      result.inns2 = parseInnings(innings[1]);
+    }
+    return Object.keys(result).length > 2 ? result : null;
+  } catch(e) {
+    return null;
+  }
+}
+
+function parseInnings(el) {
+  const data = {};
+  const teamEl = el.querySelector('.team-name, .batting-team');
+  data.team = teamEl ? teamEl.textContent.trim() : '';
+  const scoreEl = el.querySelector('.innings-score, .total-score');
+  data.score = scoreEl ? scoreEl.textContent.trim() : '';
+
+  // Batting
+  data.batting = [];
+  el.querySelectorAll('tr.batting-row, .batsman-row').forEach(row => {
+    const cells = row.querySelectorAll('td');
+    if (cells.length >= 3) {
+      data.batting.push({
+        name: cells[0].textContent.trim(),
+        runs: cells[cells.length - 2].textContent.trim(),
+        balls: cells[cells.length - 1].textContent.trim()
+      });
+    }
+  });
+
+  // Bowling
+  data.bowling = [];
+  el.querySelectorAll('tr.bowling-row, .bowler-row').forEach(row => {
+    const cells = row.querySelectorAll('td');
+    if (cells.length >= 3) {
+      data.bowling.push({
+        name: cells[0].textContent.trim(),
+        wickets: cells[1].textContent.trim(),
+        runs: cells[2].textContent.trim(),
+        overs: cells[3] ? cells[3].textContent.trim() : ''
+      });
+    }
+  });
+  return data;
+}
+
+function applyParsedData(p) {
+  if (p.competition) document.getElementById('competition').value = p.competition;
+  if (p.date) document.getElementById('match-date').value = p.date;
+  if (p.venue) document.getElementById('venue').value = p.venue;
+  if (p.result) document.getElementById('result').value = p.result;
+  if (p.inns1) {
+    document.getElementById('team1-name').value = p.inns1.team;
+    document.getElementById('team1-score').value = p.inns1.score;
+    document.getElementById('team1-batting').value = p.inns1.batting.slice(0,4).map(b => `${b.name} ${b.runs} ${b.balls}`).join('\n');
+    document.getElementById('team1-bowling').value = p.inns1.bowling.slice(0,4).map(b => `${b.name} ${b.wickets}-${b.runs} ${b.overs}`).join('\n');
+  }
+  if (p.inns2) {
+    document.getElementById('team2-name').value = p.inns2.team;
+    document.getElementById('team2-score').value = p.inns2.score;
+    document.getElementById('team2-batting').value = p.inns2.batting.slice(0,4).map(b => `${b.name} ${b.runs} ${b.balls}`).join('\n');
+    document.getElementById('team2-bowling').value = p.inns2.bowling.slice(0,4).map(b => `${b.name} ${b.wickets}-${b.runs} ${b.overs}`).join('\n');
+  }
+}
+
+// ---- PARSE FORM DATA ----
+function getFormData() {
+  function parsePerfs(raw) {
+    return raw.trim().split('\n').filter(Boolean).map(line => {
+      const parts = line.trim().split(/\s+/);
+      if (parts.length < 2) return null;
+      const stat = parts[parts.length - 2] || '';
+      const detail = parts[parts.length - 1] || '';
+      const name = parts.slice(0, parts.length - 2).join(' ');
+      return { name, stat, detail };
+    }).filter(Boolean);
+  }
+
+  return {
+    competition: document.getElementById('competition').value || 'Cricket Match',
+    date: document.getElementById('match-date').value || new Date().toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric'}),
+    venue: document.getElementById('venue').value || '',
+    matchType: document.getElementById('match-type').value || '',
+    result: document.getElementById('result').value || 'Result',
+    inns1: {
+      team: document.getElementById('team1-name').value || 'Team A',
+      score: document.getElementById('team1-score').value || '—',
+      overs: document.getElementById('team1-overs').value || '',
+      batting: parsePerfs(document.getElementById('team1-batting').value),
+      bowling: parsePerfs(document.getElementById('team1-bowling').value),
+    },
+    inns2: {
+      team: document.getElementById('team2-name').value || 'Team B',
+      score: document.getElementById('team2-score').value || '—',
+      overs: document.getElementById('team2-overs').value || '',
+      batting: parsePerfs(document.getElementById('team2-batting').value),
+      bowling: parsePerfs(document.getElementById('team2-bowling').value),
+    }
+  };
+}
+
+// ---- RENDER GRAPHIC ----
+function generateGraphic() {
+  const d = getFormData();
+
+  // Determine winner for left/right positioning (batting first team on left)
+  const frame = document.getElementById('graphic-frame');
+
+  function perfRows(items, maxRows) {
+    return items.slice(0, maxRows).map(p => `
+      <div class="g-perf-row">
+        <div class="g-perf-name">${escHtml(p.name)}</div>
+        <div class="g-perf-stat">${escHtml(p.stat)}</div>
+        <div class="g-perf-detail">${escHtml(p.detail)}</div>
+      </div>`).join('');
+  }
+
+  const maxBat = 3, maxBowl = 3;
+
+  frame.innerHTML = `
+    <div class="g-bg"></div>
+    <div class="g-bg-pattern"></div>
+    <div class="g-diagonal"></div>
+    <div class="g-accent-bar"></div>
+    <div class="g-accent-bottom"></div>
+    <div class="g-side-accent"></div>
+
+    <!-- HEADER -->
+    <div class="g-header">
+      <div class="g-competition">${escHtml(d.competition)}</div>
+      <div class="g-date">${escHtml(d.date)}</div>
+      <div class="g-logo-mark">🏏 Match</div>
+    </div>
+
+    <!-- SCORES -->
+    <div class="g-result-band">
+      <div class="g-team-block">
+        <div class="g-team-name">${escHtml(d.inns1.team)}</div>
+        <div class="g-team-score">${escHtml(d.inns1.score)}</div>
+        <div class="g-team-overs">${escHtml(d.inns1.overs)}</div>
+      </div>
+      <div class="g-vs-block">
+        <div class="g-vs">VS</div>
+        <div class="g-result-pill">${escHtml(d.result)}</div>
+      </div>
+      <div class="g-team-block right">
+        <div class="g-team-name">${escHtml(d.inns2.team)}</div>
+        <div class="g-team-score">${escHtml(d.inns2.score)}</div>
+        <div class="g-team-overs">${escHtml(d.inns2.overs)}</div>
+      </div>
+    </div>
+
+    <!-- DIVIDER -->
+    <div class="g-innings-divider"></div>
+    <div class="g-innings-label left">1st Innings</div>
+    <div class="g-innings-label right">2nd Innings</div>
+
+    <!-- PERFORMANCE COLUMNS -->
+    <div class="g-perfs">
+      <!-- INNS 1 -->
+      <div class="g-inns-col">
+        <div class="g-inns-header">
+          <span>${escHtml(d.inns1.team)}</span>
+          <span class="g-inns-score">${escHtml(d.inns1.score)}</span>
+        </div>
+
+        ${d.inns1.batting.length ? `
+        <div class="g-section-title">🏏 Batting</div>
+        ${perfRows(d.inns1.batting, maxBat)}
+        ` : ''}
+
+        ${d.inns1.bowling.length ? `
+        <div class="g-section-title">⚡ Bowling (against)</div>
+        ${perfRows(d.inns1.bowling, maxBowl)}
+        ` : ''}
+      </div>
+
+      <!-- INNS 2 -->
+      <div class="g-inns-col">
+        <div class="g-inns-header">
+          <span>${escHtml(d.inns2.team)}</span>
+          <span class="g-inns-score">${escHtml(d.inns2.score)}</span>
+        </div>
+
+        ${d.inns2.batting.length ? `
+        <div class="g-section-title">🏏 Batting</div>
+        ${perfRows(d.inns2.batting, maxBat)}
+        ` : ''}
+
+        ${d.inns2.bowling.length ? `
+        <div class="g-section-title">⚡ Bowling (against)</div>
+        ${perfRows(d.inns2.bowling, maxBowl)}
+        ` : ''}
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="g-footer">
+      <div class="g-venue">${escHtml(d.venue)}</div>
+      <div class="g-match-type">${escHtml(d.matchType)}</div>
+    </div>
+  `;
+
+  // Scale to fit screen
+  const section = document.getElementById('graphic-section');
+  section.style.display = 'block';
+  scaleGraphic();
+  section.scrollIntoView({ behavior: 'smooth' });
+}
+
+function scaleGraphic() {
+  const scaler = document.getElementById('graphic-scaler');
+  const frame = document.getElementById('graphic-frame');
+  const available = Math.min(scaler.offsetWidth, 820);
+  const scale = available / 1080;
+  frame.style.transform = `scale(${scale})`;
+  scaler.style.height = (1080 * scale) + 'px';
+}
+window.addEventListener('resize', scaleGraphic);
+
+function escHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ---- DOWNLOAD ----
+function loadHtml2Canvas(cb) {
+  if (window.html2canvas) { cb(); return; }
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+  s.onload = cb;
+  document.head.appendChild(s);
+}
+
+function downloadGraphic() {
+  showStatus('Rendering PNG, please wait...', 'info');
+  loadHtml2Canvas(() => {
+    const frame = document.getElementById('graphic-frame');
+    // Temporarily reset scale for full-res render
+    const prevTransform = frame.style.transform;
+    frame.style.transform = 'none';
+    html2canvas(frame, { 
+      width: 1080, height: 1080, scale: 1,
+      backgroundColor: null, useCORS: true, logging: false
+    }).then(canvas => {
+      frame.style.transform = prevTransform;
+      const link = document.createElement('a');
+      link.download = 'cricket-match-graphic.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showStatus('PNG downloaded!', 'success');
+    }).catch(e => {
+      frame.style.transform = prevTransform;
+      showStatus('Download failed: ' + e.message, 'error');
+    });
+  });
+}
+
+async function copyGraphic() {
+  showStatus('Copying image to clipboard...', 'info');
+  loadHtml2Canvas(async () => {
+    const frame = document.getElementById('graphic-frame');
+    const prevTransform = frame.style.transform;
+    frame.style.transform = 'none';
+    try {
+      const canvas = await html2canvas(frame, {
+        width: 1080, height: 1080, scale: 1,
+        backgroundColor: null, useCORS: true, logging: false
+      });
+      frame.style.transform = prevTransform;
+      canvas.toBlob(async blob => {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({'image/png': blob})]);
+          showStatus('Image copied to clipboard!', 'success');
+        } catch(e) {
+          showStatus('Clipboard copy failed (try Download instead): ' + e.message, 'error');
+        }
+      });
+    } catch(e) {
+      frame.style.transform = prevTransform;
+      showStatus('Error: ' + e.message, 'error');
+    }
+  });
+}
+
+// Set today's date by default
+document.getElementById('match-date').value = new Date().toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+</script>
+</body>
+</html>
+```
